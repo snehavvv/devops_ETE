@@ -42,7 +42,6 @@ jobs:
     name: Push Image to Container Registry
     needs: build-and-test
     runs-on: ubuntu-latest
-    if: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -67,19 +66,10 @@ jobs:
   deploy-to-kubernetes:
     name: Deploy Updated Image to Kubernetes
     needs: publish-image
-    runs-on: ubuntu-latest
-    if: ${{ secrets.KUBE_CONFIG != '' }}
+    runs-on: self-hosted
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Set up kubectl
-        uses: azure/setup-kubectl@v4
-
-      - name: Configure kubeconfig
-        run: |
-          mkdir -p $HOME/.kube
-          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > $HOME/.kube/config
 
       - name: Deploy and verify rollout
         run: |
@@ -87,4 +77,4 @@ jobs:
           kubectl apply -f Q1_Kubernetes/1a_deployment_service/service.yaml
           kubectl set image deployment/cats-vs-dogs-deployment cats-vs-dogs=${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
           kubectl rollout status deployment/cats-vs-dogs-deployment --timeout=120s
-          kubectl get deployments,pods,svc -l app=cats-vs-dogs
+          kubectl get "deployments,pods,svc" -l app=cats-vs-dogs
