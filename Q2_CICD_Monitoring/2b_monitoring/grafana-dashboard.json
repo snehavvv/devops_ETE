@@ -1,0 +1,79 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Application / Pod Availability (up)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "up{job=\"cats-vs-dogs\"}",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "CPU Usage (cores/sec)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 9, "x": 6, "y": 0 },
+      "targets": [
+        {
+          "expr": "rate(process_cpu_seconds_total{job=\"cats-vs-dogs\"}[1m])",
+          "legendFormat": "CPU {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Memory Consumption (RSS Bytes)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 9, "x": 15, "y": 0 },
+      "targets": [
+        {
+          "expr": "process_resident_memory_bytes{job=\"cats-vs-dogs\"}",
+          "legendFormat": "RSS Memory {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Application HTTP Request Rate (req/s)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(cats_vs_dogs_http_requests_total[1m])) by (route, status_code)",
+          "legendFormat": "{{route}} ({{status_code}})"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Total Votes Cast (Cats vs Dogs)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "cats_vs_dogs_votes_total",
+          "legendFormat": "{{pet}}"
+        }
+      ]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["cats-vs-dogs", "devops", "prometheus"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "title": "Cats vs Dogs - Application & Resource Monitoring",
+  "uid": "cats-vs-dogs-monitoring",
+  "version": 1
+}

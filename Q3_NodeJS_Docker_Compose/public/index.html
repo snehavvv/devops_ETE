@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevOps Notes App (Node.js + MongoDB)</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 2rem; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; }
+    .container { max-width: 520px; width: 100%; background: #1e293b; padding: 1.75rem; border-radius: 14px; border: 1px solid #334155; }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    .row { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    input { flex: 1; padding: 0.65rem 0.9rem; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; }
+    button { padding: 0.65rem 1.1rem; border-radius: 8px; border: none; background: #3b82f6; color: #fff; font-weight: 600; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { padding: 0.7rem; background: #0f172a; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid #334155; }
+    .status { font-size: 0.85rem; color: #94a3b8; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>DevOps Notes App</h1>
+    <div class="status" id="status">Checking backend &amp; MongoDB status...</div>
+    <div class="row">
+      <input type="text" id="noteInput" placeholder="Enter a persistent note..." />
+      <button onclick="addNote()">Add</button>
+    </div>
+    <ul id="notesList"></ul>
+  </div>
+  <script>
+    async function refresh() {
+      const h = await fetch('/health').then(r => r.json());
+      document.getElementById('status').textContent = `API: ${h.status} | MongoDB: ${h.database}`;
+      const notes = await fetch('/api/notes').then(r => r.json());
+      const ul = document.getElementById('notesList');
+      ul.innerHTML = Array.isArray(notes) ? notes.map(n => `<li>${n.title}</li>`).join('') : '';
+    }
+    async function addNote() {
+      const input = document.getElementById('noteInput');
+      if (!input.value.trim()) return;
+      await fetch('/api/notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: input.value }),
+      });
+      input.value = '';
+      refresh();
+    }
+    refresh();
+  </script>
+</body>
+</html>

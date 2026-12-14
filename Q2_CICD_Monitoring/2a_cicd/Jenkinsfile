@@ -1,0 +1,71 @@
+pipeline {
+    agent any
+
+    environment {
+        DOCKER_IMAGE = 'snehavvv/cats-vs-dogs'
+        IMAGE_TAG    = "v${env.BUILD_NUMBER}"
+        K8S_DEPLOY   = 'cats-vs-dogs-deployment'
+        K8S_CONTAINER = 'cats-vs-dogs'
+    }
+
+    triggers {
+        // Trigger automatically on SCM changes / GitHub webhook push
+        githubPush()
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build & Test') {
+            steps {
+                dir('Q1_Kubernetes/1a_deployment_service/app') {
+                    sh 'npm install'
+                    sh 'npm test'
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                dir('Q1_Kubernetes/1a_deployment_service/app') {
+                    sh "docker build --build-arg APP_VERSION=${IMAGE_TAG} -t ${DOCKER_IMAGE}:${IMAGE_TAG} -t ${DOCKER_IMAGE}:latest ."
+                }
+            }
+        }
+
+        stage('Publish to Registry') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    sh 'echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin'
+                    sh "docker push ${DOCKER_IMAGE}:${IMAGE_TAG}"
+                    sh "docker push ${DOCKER_IMAGE}:latest"
+                }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                withKubeConfig([credentialsId: 'kubeconfig-creds']) {
+                    sh 'kubectl apply -f Q1_Kubernetes/1a_deployment_service/deployment.yaml'
+                    sh 'kubectl apply -f Q1_Kubernetes/1a_deployment_service/service.yaml'
+                    sh "kubectl set image deployment/${K8S_DEPLOY} ${K8S_CONTAINER}=${DOCKER_IMAGE}:${IMAGE_TAG}"
+                    sh "kubectl rollout status deployment/${K8S_DEPLOY} --timeout=120s"
+                    sh 'kubectl get pods -l app=cats-vs-dogs'
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Pipeline succeeded! Deployed ${DOCKER_IMAGE}:${IMAGE_TAG} to Kubernetes."
+        }
+        failure {
+            echo 'Pipeline failed. Check build, test, or deployment logs.'
+        }
+    }
+}

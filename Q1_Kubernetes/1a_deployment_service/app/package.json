@@ -1,0 +1,14 @@
+{
+  "name": "cats-vs-dogs",
+  "version": "1.0.0",
+  "description": "Cats vs Dogs voting web application with Prometheus metrics",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "prom-client": "^15.1.3"
+  }
+}

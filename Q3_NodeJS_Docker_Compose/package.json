@@ -1,0 +1,15 @@
+{
+  "name": "q3-nodejs-mongo-app",
+  "version": "1.0.0",
+  "description": "Simple Node.js + MongoDB web application for DevOps ETE Q3",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "build": "node -c app.js && echo Build check passed!",
+    "test": "node test/app.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5"
+  }
+}

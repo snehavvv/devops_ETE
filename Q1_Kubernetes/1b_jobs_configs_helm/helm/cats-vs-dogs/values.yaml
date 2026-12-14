@@ -1,0 +1,30 @@
+replicaCount: 2
+
+image:
+  repository: snehavvv/cats-vs-dogs
+  tag: "v1.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 3000
+  nodePort: 30080
+
+config:
+  appEnv: "production"
+  welcomeMessage: "Vote for your favorite pet (Helm Release)!"
+  logLevel: "info"
+
+secret:
+  dbUsername: "<REPLACE_WITH_DB_USERNAME>"
+  dbPassword: "<REPLACE_WITH_DB_PASSWORD>"
+  dbName: "cats_vs_dogs_db"
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "250m"
+    memory: "256Mi"

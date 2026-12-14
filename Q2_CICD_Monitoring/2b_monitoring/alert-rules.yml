@@ -1,0 +1,38 @@
+groups:
+  - name: cats_vs_dogs_alerts
+    rules:
+      - alert: CatsVsDogsAppDown
+        expr: up{job="cats-vs-dogs"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Cats vs Dogs application is down"
+          description: "The Cats vs Dogs target {{ $labels.instance }} has been unreachable for more than 30 seconds."
+
+      - alert: HighCPUUsage
+        expr: rate(process_cpu_seconds_total{job="cats-vs-dogs"}[1m]) > 0.5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on Cats vs Dogs"
+          description: "CPU usage rate on {{ $labels.instance }} is {{ $value }} cores (> 0.5)."
+
+      - alert: HighMemoryUsage
+        expr: process_resident_memory_bytes{job="cats-vs-dogs"} > 150000000
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory consumption on Cats vs Dogs"
+          description: "Resident memory on {{ $labels.instance }} exceeded 150 MB (current: {{ $value }} bytes)."
+
+      - alert: HighHTTP5xxErrorRate
+        expr: sum(rate(cats_vs_dogs_http_requests_total{status_code=~"5.."}[1m])) > 0.1
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "High 5xx error rate detected"
+          description: "Cats vs Dogs is returning HTTP 5xx errors at {{ $value }} req/s."

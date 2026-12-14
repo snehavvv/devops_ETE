@@ -1,0 +1,42 @@
+name: Q3 Node.js CI Workflow
+
+on:
+  push:
+    branches: [ main, "feature/**" ]
+    paths:
+      - 'Q3_NodeJS_Docker_Compose/**'
+      - '.github/workflows/q3-nodejs-ci.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'Q3_NodeJS_Docker_Compose/**'
+
+jobs:
+  build-and-verify:
+    name: Install Dependencies & Verify Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: Q3_NodeJS_Docker_Compose
+        run: npm install
+
+      - name: Verify application build
+        working-directory: Q3_NodeJS_Docker_Compose
+        run: npm run build
+
+      - name: Run application tests
+        working-directory: Q3_NodeJS_Docker_Compose
+        run: npm test
+
+      - name: Build Docker image
+        working-directory: Q3_NodeJS_Docker_Compose
+        run: docker build -t snehavvv/devops-notes-app:${{ github.sha }} .

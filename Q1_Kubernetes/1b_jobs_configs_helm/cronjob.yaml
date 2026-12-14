@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cats-vs-dogs-cleanup-cronjob
+  labels:
+    app: cats-vs-dogs
+spec:
+  schedule: "*/5 * * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: maintenance-cleanup
+              image: busybox:1.36
+              command:
+                - /bin/sh
+                - -c
+                - echo "[$(date)] Running scheduled Cats vs Dogs session/cache cleanup..." && echo "Cleanup finished successfully."
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "32Mi"
+                limits:
+                  cpu: "100m"
+                  memory: "64Mi"

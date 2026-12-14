@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cats vs Dogs</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #f8fafc;
+    }
+    .card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 16px;
+      padding: 2rem; max-width: 480px; width: 92%; text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .badge {
+      display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px;
+      background: #3b82f6; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.75rem;
+    }
+    h1 { margin: 0.25rem 0 0.5rem; font-size: 2rem; }
+    p.sub { color: #94a3b8; margin-bottom: 1.5rem; }
+    .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+    button {
+      padding: 1rem; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 700;
+      cursor: pointer; transition: transform 0.15s ease, opacity 0.15s ease; color: #fff;
+    }
+    button:hover { transform: translateY(-2px); opacity: 0.95; }
+    .cat-btn { background: #ec4899; }
+    .dog-btn { background: #10b981; }
+    .stats { display: flex; justify-content: space-around; padding: 1rem; background: #0f172a; border-radius: 12px; }
+    .stat-val { font-size: 1.75rem; font-weight: 800; }
+    .meta { margin-top: 1.25rem; font-size: 0.8rem; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge" id="version">Loading...</span>
+    <h1>Cats vs Dogs</h1>
+    <p class="sub" id="welcome">Vote for your favorite pet!</p>
+    <div class="buttons">
+      <button class="cat-btn" onclick="vote('cats')">Vote Cats</button>
+      <button class="dog-btn" onclick="vote('dogs')">Vote Dogs</button>
+    </div>
+    <div class="stats">
+      <div>
+        <div class="stat-val" id="cats-count">0</div>
+        <div>Cats</div>
+      </div>
+      <div>
+        <div class="stat-val" id="dogs-count">0</div>
+        <div>Dogs</div>
+      </div>
+    </div>
+    <div class="meta">
+      Pod: <span id="pod">-</span> | Env: <span id="env">-</span>
+    </div>
+  </div>
+  <script>
+    async function loadStats() {
+      const res = await fetch('/api/stats');
+      const data = await res.json();
+      document.getElementById('cats-count').textContent = data.votes.cats;
+      document.getElementById('dogs-count').textContent = data.votes.dogs;
+      document.getElementById('version').textContent = 'Version ' + data.version;
+      document.getElementById('welcome').textContent = data.welcomeMessage;
+      document.getElementById('pod').textContent = data.pod;
+      document.getElementById('env').textContent = data.environment;
+    }
+    async function vote(pet) {
+      await fetch('/api/vote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pet }),
+      });
+      loadStats();
+    }
+    loadStats();
+  </script>
+</body>
+</html>
